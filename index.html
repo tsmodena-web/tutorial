@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart AC Calculator</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef4fb;margin:0;padding:24px}
+.card{max-width:950px;margin:auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.left{width:260px}
+.right{flex:1}
+input{width:100%;padding:8px;margin:6px 0 12px}
+button{padding:10px 14px;margin:4px;border:0;border-radius:8px;background:#1976d2;color:#fff;cursor:pointer}
+canvas{border:2px dashed #1976d2;border-radius:8px;background:#fff}
+.result{margin-top:10px;background:#f3f8ff;padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="card" id="capture">
+<h2>❄ Smart AC Room Calculator</h2>
+<div class="row">
+<div class="left">
+<label>Panjang (m)</label><input id="p" type="number" value="5">
+<label>Lebar (m)</label><input id="l" type="number" value="4">
+<label>Tinggi (m)</label><input id="t" type="number" value="3">
+<button onclick="calc()">Hitung</button>
+<button onclick="clearCanvas()">Clear Drawing</button>
+<button onclick="downloadPNG()">Download PNG</button>
+<div class="result">
+<div>Luas : <span id="luas">20</span> m²</div>
+<div>Volume : <span id="vol">60</span> m³</div>
+<div>BTU : <span id="btu">12000</span></div>
+<div>Rekomendasi : <span id="pk">1.5 PK</span></div>
+</div>
+</div>
+<div class="right">
+<p><b>Gambar Layout Ruangan</b></p>
+<canvas id="cv" width="550" height="350"></canvas>
+</div>
+</div>
+</div>
+<script>
+function calc(){
+let p=+pEl.value,l=+lEl.value,t=+tEl.value;
+let luas=p*l,vol=luas*t,btu=Math.round(vol*200),pk=">2 PK";
+if(btu<=5000)pk="0.5 PK";else if(btu<=7000)pk="0.75 PK";else if(btu<=9000)pk="1 PK";else if(btu<=12000)pk="1.5 PK";else if(btu<=18000)pk="2 PK";
+luasEl.textContent=luas;volEl.textContent=vol;btuEl.textContent=btu;pkEl.textContent=pk;
+}
+const pEl=p,lEl=l,tEl=t,luasEl=luas,volEl=vol,btuEl=btu,pkEl=pk;
+calc();
+
+const c=document.getElementById('cv'),ctx=c.getContext('2d');
+let d=false;
+c.onmousedown=e=>{d=true;ctx.beginPath();ctx.moveTo(e.offsetX,e.offsetY);}
+c.onmousemove=e=>{if(!d)return;ctx.lineWidth=2;ctx.strokeStyle="#1976d2";ctx.lineTo(e.offsetX,e.offsetY);ctx.stroke();}
+window.onmouseup=()=>d=false;
+function clearCanvas(){ctx.clearRect(0,0,c.width,c.height);}
+function downloadPNG(){
+ const out=document.createElement('canvas');
+ out.width=900;out.height=700;
+ const x=out.getContext('2d');
+ x.fillStyle="#fff";x.fillRect(0,0,out.width,out.height);
+ x.fillStyle="#000";x.font="24px Arial";x.fillText("SMART AC ROOM CALCULATOR",20,35);
+ x.font="18px Arial";
+ x.fillText("Panjang : "+pEl.value+" m",20,75);
+ x.fillText("Lebar : "+lEl.value+" m",20,100);
+ x.fillText("Tinggi : "+tEl.value+" m",20,125);
+ x.fillText("Luas : "+luasEl.textContent+" m²",20,160);
+ x.fillText("Volume : "+volEl.textContent+" m³",20,185);
+ x.fillText("BTU : "+btuEl.textContent,20,210);
+ x.fillText("Rekomendasi : "+pkEl.textContent,20,235);
+ x.strokeStyle="#1976d2";x.strokeRect(320,60,550,350);
+ x.drawImage(c,320,60);
+ const a=document.createElement("a");
+ a.download="AC_Room_Report.png";
+ a.href=out.toDataURL("image/png");
+ a.click();
+}
+</script>
+</body>
+</html>
